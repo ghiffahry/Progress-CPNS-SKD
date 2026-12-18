@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dashboard lokal progress Try Out SKD CPNS untuk Ghiffary dan Nadyya.">
+  <meta name="theme-color" content="#3b2a24">
+  <title>Progress SKD CPNS - Ghiffary &amp; Nadyya</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigasi dan todo belajar">
+      <div class="sidebar-brand">
+        <div class="brand-box" aria-hidden="true">
+          <img src="Asset/Icon%20Logo%20Dashboard.png" alt="" width="50" height="44">
+        </div>
+        <div class="brand-copy">
+          <p class="side-eyebrow">Dashboard belajar</p>
+          <p class="brand-name">CPNS Ledger</p>
+        </div>
+        <button type="button" class="sidebar-todo-toggle" id="sidebar-todo-toggle" aria-expanded="false" aria-controls="todo-card">
+          Todo <span id="sidebar-todo-count">0/0</span>
+        </button>
+      </div>
+
+      <nav class="side-nav" aria-label="Navigasi bagian dashboard">
+        <a class="nav-link is-active" href="#ringkasan">Ringkasan</a>
+        <a class="nav-link" href="#tren">Tren skor</a>
+        <a class="nav-link" href="#log">Log TO</a>
+        <a class="nav-link" href="#latihan">Latihan soal</a>
+      </nav>
+
+      <section class="todo-card is-mobile-collapsed" id="todo-card" aria-labelledby="todo-title">
+        <div class="todo-head">
+          <div class="todo-heading">
+            <div>
+              <p class="side-eyebrow">Rencana belajar</p>
+              <h2 id="todo-title">Todo belajar</h2>
+            </div>
+            <img class="todo-mascot" src="Asset/Screenshot%202026-12-18%20172115.png" alt="" width="355" height="313" aria-hidden="true">
+          </div>
+          <span class="todo-count" id="todo-count">0/0</span>
+        </div>
+        <div class="todo-progress" id="todo-progress" role="progressbar" aria-label="Progres todo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="todo-progress-fill"></span>
+        </div>
+        <ul class="todo-list" id="todo-list"></ul>
+        <form class="todo-form" id="todo-form" autocomplete="off">
+          <label class="sr-only" for="todo-input">Tambah todo baru</label>
+          <input id="todo-input" name="todo" type="text" maxlength="90" placeholder="Tambah tugas..." required>
+          <button type="submit" class="todo-add" aria-label="Tambah todo">+</button>
+        </form>
+        <button type="button" class="todo-reset" id="todo-reset">Reset todo bawaan</button>
+      </section>
+
+      <div class="sidebar-buddy">
+        <img src="Asset/Screenshot%202026-12-18%20172137.png" alt="" width="347" height="352" loading="lazy" aria-hidden="true">
+        <p>Belajar bareng, pelan-pelan.</p>
+      </div>
+
+      <div class="sidebar-foot">
+        <p>Data lokal, tidak dikirim ke server.</p>
+        <p id="sidebar-target">Target pribadi: 100 / 100 / 200 / 420</p>
+      </div>
+    </aside>
+
+    <div class="content">
+      <header class="masthead">
+        <div class="masthead-title">
+          <p class="eyebrow">Persiapan SKD CPNS</p>
+          <h1>Progress Try Out <span>Ghiffary &amp; Nadyya</span></h1>
+          <p class="subtitle">Catatan skor, tren, dan penyelenggara TO dalam satu halaman.</p>
+          <div class="masthead-meta">
+            <span class="flag-dummy" id="data-flag">Data asli</span>
+            <span id="updated-label">Diperbarui 18 Des 2026</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <figure class="hero-photo hero-photo-main">
+            <img src="Asset/Screenshot%202026-12-18%20172034.png" alt="" width="348" height="351">
+          </figure>
+          <figure class="hero-photo hero-photo-side">
+            <img src="Asset/Screenshot%202026-12-18%20172059.png" alt="" width="376" height="347">
+          </figure>
+        </div>
+      </header>
+
+      <div class="data-issues" id="data-issues" role="alert" hidden></div>
+
+      <section class="control-bar" aria-label="Filter dashboard">
+        <div class="control">
+          <label for="filter-person">Peserta</label>
+          <select id="filter-person"></select>
+        </div>
+        <div class="control">
+          <label for="filter-provider">Penyelenggara TO</label>
+          <select id="filter-provider"></select>
+        </div>
+        <div class="control">
+          <label for="filter-period">Periode</label>
+          <select id="filter-period"></select>
+        </div>
+        <button type="button" class="btn-reset" id="reset-filters">Reset filter</button>
+        <p class="filter-summary" id="filter-summary" aria-live="polite"></p>
+      </section>
+
+      <main id="main">
+        <section class="summary-grid" id="ringkasan" aria-label="Ringkasan peserta">
+          <aside class="signal-card" id="signal-card" aria-labelledby="signal-title">
+            <div class="panel-head compact signal-head">
+              <div>
+                <p class="eyebrow">Bacaan cepat</p>
+                <h2 id="signal-title">Catatan dan Analisis</h2>
+              </div>
+              <img class="signal-mascot" src="Asset/Screenshot%202026-12-18%20172129.png" alt="" width="367" height="302" loading="lazy" aria-hidden="true">
+            </div>
+            <ul class="signal-list" id="signal-list"></ul>
+          </aside>
+        </section>
+
+        <details class="panel entry-panel" id="entry-panel" aria-labelledby="entry-title">
+          <summary class="entry-summary">
+            <span class="entry-summary-text">
+              <span class="entry-kicker">Input data</span>
+              <span class="entry-title" id="entry-title">Catat TO baru</span>
+            </span>
+            <span class="entry-hint">Tersimpan di browser ini</span>
+          </summary>
+          <form class="entry-form" id="entry-form" autocomplete="off" novalidate>
+            <div class="entry-grid">
+              <label class="field">
+                <span>Peserta</span>
+                <select id="entry-person" name="personId" required></select>
+              </label>
+              <label class="field">
+                <span>Tanggal (opsional)</span>
+                <input id="entry-date" name="date" type="date">
+              </label>
+              <label class="field">
+                <span>Penyelenggara TO</span>
+                <input id="entry-provider" name="provider" list="provider-options" placeholder="Al Faiz" required>
+              </label>
+              <label class="field">
+                <span>Nama paket</span>
+                <input id="entry-package" name="packageName" placeholder="TO Nasional #5" required>
+              </label>
+              <label class="field">
+                <span>TWK</span>
+                <input id="entry-twk" name="twk" type="number" min="0" max="150" step="5" inputmode="numeric" placeholder="100" required>
+              </label>
+              <label class="field">
+                <span>TIU</span>
+                <input id="entry-tiu" name="tiu" type="number" min="0" max="175" step="5" inputmode="numeric" placeholder="100" required>
+              </label>
+              <label class="field">
+                <span>TKP</span>
+                <input id="entry-tkp" name="tkp" type="number" min="0" max="225" step="1" inputmode="numeric" placeholder="200" required>
+              </label>
+              <label class="field">
+                <span>Durasi (menit, opsional)</span>
+                <input id="entry-duration" name="durationMin" type="number" min="1" step="1" inputmode="numeric" placeholder="90">
+              </label>
+              <label class="field field-note">
+                <span>Catatan (opsional)</span>
+                <input id="entry-note" name="note" maxlength="180" placeholder="Materi yang perlu diulang...">
+              </label>
+            </div>
+            <datalist id="provider-options"></datalist>
+            <div class="entry-foot">
+              <p class="entry-total">Total TWK + TIU + TKP: <strong id="entry-total-preview">-</strong></p>
+              <button type="submit" class="btn-primary" id="entry-submit">Simpan TO</button>
+            </div>
+            <div class="entry-message" id="entry-message" role="status" aria-live="polite" hidden></div>
+            <button type="button" class="entry-clear" id="entry-clear-local" hidden>Hapus semua data input lokal</button>
+          </form>
+        </details>
+
+        <details class="panel entry-panel" id="practice-panel" aria-labelledby="practice-title">
+          <summary class="entry-summary">
+            <span class="entry-summary-text">
+              <span class="entry-kicker">Latihan soal (bukan TO)</span>
+              <span class="entry-title" id="practice-title">Catat sesi latihan</span>
+            </span>
+            <span class="entry-hint">Tersimpan di browser ini</span>
+          </summary>
+          <form class="entry-form" id="practice-form" autocomplete="off" novalidate>
+            <div class="entry-grid">
+              <label class="field">
+                <span>Peserta</span>
+                <select id="practice-person" name="personId" required></select>
+              </label>
+              <label class="field">
+                <span>Tanggal (opsional)</span>
+                <input id="practice-date" name="date" type="date">
+              </label>
+              <label class="field">
+                <span>Nama pengerjaan</span>
+                <input id="practice-name" name="name" placeholder="Drill TIU deret angka" required>
+              </label>
+              <label class="field">
+                <span>Substansi pengerjaan</span>
+                <input id="practice-substance" name="substance" placeholder="Deret angka" required>
+              </label>
+              <label class="field">
+                <span>Substansi tes</span>
+                <select id="practice-subtest" name="subtest" required>
+                  <option value="twk">TWK</option>
+                  <option value="tiu">TIU</option>
+                  <option value="tkp">TKP</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Skor</span>
+                <input id="practice-score" name="score" placeholder="8/10" required>
+              </label>
+            </div>
+            <div class="entry-foot">
+              <button type="submit" class="btn-primary" id="practice-submit">Simpan latihan</button>
+            </div>
+            <div class="entry-message" id="practice-message" role="status" aria-live="polite" hidden></div>
+            <button type="button" class="entry-clear" id="practice-clear-local" hidden>Hapus semua data latihan lokal</button>
+          </form>
+        </details>
+
+        <section class="section-grid trend-grid" id="tren" aria-label="Tren skor dan subtes">
+          <article class="panel trend-panel">
+            <header class="panel-head">
+              <div>
+                <h2>Tren skor per TO</h2>
+                <p class="panel-sub">Garis putus-putus merah = target pribadi. Titik = satu record TO.</p>
+              </div>
+              <div class="segmented" id="metric-switch" role="group" aria-label="Pilih metrik tren">
+                <button type="button" data-metric="total" class="is-active" aria-pressed="true">Total</button>
+                <button type="button" data-metric="twk" aria-pressed="false">TWK</button>
+                <button type="button" data-metric="tiu" aria-pressed="false">TIU</button>
+                <button type="button" data-metric="tkp" aria-pressed="false">TKP</button>
+              </div>
+            </header>
+            <div class="chart-wrap" id="trend-wrap">
+              <svg id="trend-chart" role="img" aria-label="Grafik tren skor per try out"></svg>
+              <div class="chart-tooltip" id="trend-tooltip" hidden></div>
+            </div>
+            <div class="legend" id="trend-legend"></div>
+          </article>
+
+          <article class="panel gap-panel">
+            <header class="panel-head">
+              <div>
+                <h2>Rata-rata per subtes</h2>
+                <p class="panel-sub">Selisih rata-rata terhadap target. Kiri = belum mencapai target.</p>
+              </div>
+            </header>
+            <div class="gap-chart" id="gap-chart"></div>
+            <div class="legend legend-small" id="gap-legend"></div>
+          </article>
+        </section>
+
+        <section class="panel log-panel" id="log" aria-labelledby="log-title">
+          <header class="panel-head log-head">
+            <div>
+              <h2 id="log-title">Riwayat try out</h2>
+              <p class="panel-sub">Semua TO yang dikerjakan. Klik baris untuk lihat hasil lengkap. Klik judul kolom untuk urutkan.</p>
+            </div>
+            <label class="search-box">
+              <span class="sr-only">Cari di log try out</span>
+              <input id="log-search" type="search" placeholder="Cari penyelenggara, paket, catatan...">
+            </label>
+          </header>
+
+          <div class="table-scroll log-scroll">
+            <table class="data-table log-table" id="log-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-key="date" aria-sort="descending"><button type="button" class="sort-btn">Tanggal<span class="sort-mark" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-key="person"><button type="button" class="sort-btn">Peserta<span class="sort-mark" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-key="provider"><button type="button" class="sort-btn">Penyelenggara / paket<span class="sort-mark" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-key="total" class="num"><button type="button" class="sort-btn">Total<span class="sort-mark" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-key="status"><button type="button" class="sort-btn">Status<span class="sort-mark" aria-hidden="true"></span></button></th>
+                  <th scope="col" data-key="durationMin" class="num"><button type="button" class="sort-btn">Durasi<span class="sort-mark" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="detail-col"><span class="sr-only">Hasil</span></th>
+                </tr>
+              </thead>
+              <tbody id="log-body"></tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <span id="log-count"></span>
+            <span>Durasi dalam menit bila dicatat. Total dihitung dari TWK + TIU + TKP.</span>
+          </div>
+        </section>
+
+        <section class="panel log-panel" id="latihan" aria-labelledby="practice-log-title">
+          <header class="panel-head log-head">
+            <div>
+              <h2 id="practice-log-title">Riwayat latihan soal</h2>
+              <p class="panel-sub">Sesi drilling di luar TO. Tidak dihitung ke target, tren, atau ringkasan TO.</p>
+            </div>
+          </header>
+          <div class="table-scroll log-scroll">
+            <table class="data-table log-table practice-table" id="practice-table">
+              <thead>
+                <tr>
+                  <th scope="col">Tanggal</th>
+                  <th scope="col">Peserta</th>
+                  <th scope="col">Nama pengerjaan</th>
+                  <th scope="col">Substansi</th>
+                  <th scope="col">Substansi tes</th>
+                  <th scope="col">Skor</th>
+                </tr>
+              </thead>
+              <tbody id="practice-body"></tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <span id="practice-count"></span>
+            <span>Skor bebas sesuai format latihan (misal 8/10).</span>
+          </div>
+        </section>
+      </main>
+
+      <dialog class="log-dialog" id="log-dialog" aria-labelledby="log-dialog-title">
+        <div class="log-dialog-inner">
+          <header class="log-dialog-head">
+            <div>
+              <p class="log-dialog-kicker" id="log-dialog-kicker"></p>
+              <h3 class="log-dialog-title" id="log-dialog-title"></h3>
+              <p class="log-dialog-sub" id="log-dialog-sub"></p>
+            </div>
+            <button type="button" class="log-dialog-close" id="log-dialog-close" aria-label="Tutup hasil TO">×</button>
+          </header>
+          <div class="detail-grid" id="log-dialog-body"></div>
+        </div>
+      </dialog>
+
+      <footer class="page-footer">
+        <p>Data TO berasal dari data.js dan input form; input baru tersimpan di localStorage browser ini.</p>
+        <p id="footer-target">Target pribadi: TWK 100, TIU 100, TKP 200, total 420. Bukan ambang resmi; verifikasi ketentuan resmi periode tes sebelum dipakai sebagai acuan final.</p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="core.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
