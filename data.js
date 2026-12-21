@@ -31,11 +31,13 @@ window.TO_DATA = {
     { id: 'g02', personId: 'ghiffary', provider: 'Al Faiz', packageName: 'SKD CASN 2027 - Part 40', twk: 110, tiu: 135, tkp: 208, note: 'Lulus passing grade platform.' },
     { id: 'g03', personId: 'ghiffary', provider: 'Al Faiz', packageName: 'SKD CASN 2027 - Part 43', twk: 100, tiu: 125, tkp: 191, note: 'Lulus passing grade platform.' },
     { id: 'g04', personId: 'ghiffary', provider: 'Al Faiz', packageName: 'SKD CASN 2027 - Part 41', twk: 115, tiu: 115, tkp: 197, note: 'Lulus passing grade platform.' },
+    { id: 'g05', personId: 'ghiffary', provider: 'Viracun', packageName: 'Tryout SKD Vol 26 · Bundling 3 Tryout SKD Vol. 26, 27, 28', twk: 75, tiu: 145, tkp: 199, durationMin: 96, note: 'Total 419/550; lulus. Durasi 1:36:21, dibulatkan 96 menit; 110/110 soal terjawab.' },
     { id: 'n01', personId: 'nadyya', provider: 'Al Faiz', packageName: 'SKD CASN 2027 - Part 40', twk: 115, tiu: 90, tkp: 184, note: 'Lulus passing grade platform. Perolehan nilai pertama.' },
     { id: 'n02', personId: 'nadyya', provider: 'Al Faiz', packageName: 'SKD CASN 2027 - Part 42', twk: 105, tiu: 100, tkp: 195, note: 'Lulus passing grade platform.' },
     { id: 'n03', personId: 'nadyya', provider: 'Al Faiz', packageName: 'SKD CASN 2027 - Part 39', twk: 85, tiu: 90, tkp: 203, note: 'Lulus passing grade platform.' },
     { id: 'n04', personId: 'nadyya', provider: 'Al Faiz', packageName: 'SKD CASN 2027 - Part 44', twk: 80, tiu: 120, tkp: 210, note: 'Lulus passing grade platform.' },
-    { id: 'n05', personId: 'nadyya', provider: 'Viracun', packageName: 'Try Out Viracun', twk: 75, tiu: 90, tkp: 195, durationMin: 89, note: 'Viracun: lulus passing grade (65/80/166). Durasi pengerjaan 01:28:39, dibulatkan 89 menit.' }
+    { id: 'n05', personId: 'nadyya', provider: 'Viracun', packageName: 'Try Out Viracun', twk: 75, tiu: 90, tkp: 195, durationMin: 89, note: 'Viracun: lulus passing grade (65/80/166). Durasi pengerjaan 01:28:39, dibulatkan 89 menit.' },
+    { id: 'n06', personId: 'nadyya', provider: 'Al Faiz', packageName: 'SKD CASN 2027 - Part 41', twk: 100, tiu: 105, tkp: 204, note: 'Pengerjaan ke-2. Benar: TWK 20/30, TIU 21/35, TKP 32/45; total 409.' }
   ],
   // Sesi 1 sengaja tidak dimasukkan: subtes-nya tidak terbaca di gambar.
   practiceSessions: [
