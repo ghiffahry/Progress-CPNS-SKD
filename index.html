@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#3b2a24">
   <title>Progress SKD CPNS - Ghiffary &amp; Nadyya</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261222-1">
 </head>
 <body>
   <a class="skip-link" href="#main">Lewati ke konten utama</a>
@@ -288,7 +288,10 @@
             </table>
           </div>
           <div class="table-foot">
-            <span id="log-count"></span>
+            <span class="table-foot-main">
+              <span id="log-count"></span>
+              <button type="button" class="table-more" id="log-more" aria-expanded="false" hidden>Tampilkan semua</button>
+            </span>
             <span>Durasi dalam menit bila dicatat. Total dihitung dari TWK + TIU + TKP.</span>
           </div>
         </section>
@@ -316,7 +319,10 @@
             </table>
           </div>
           <div class="table-foot">
-            <span id="practice-count"></span>
+            <span class="table-foot-main">
+              <span id="practice-count"></span>
+              <button type="button" class="table-more" id="practice-more" aria-expanded="false" hidden>Tampilkan semua</button>
+            </span>
             <span>Skor bebas sesuai format latihan (misal 8/10).</span>
           </div>
         </section>
@@ -343,8 +349,8 @@
     </div>
   </div>
 
-  <script src="core.js" defer></script>
-  <script src="data.js?v=refresh-20261221-2" defer></script>
-  <script src="app.js" defer></script>
+  <script src="core.js?v=20261222-1" defer></script>
+  <script src="data.js?v=20261222-1" defer></script>
+  <script src="app.js?v=20261222-1" defer></script>
 </body>
 </html>

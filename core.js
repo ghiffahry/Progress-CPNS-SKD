@@ -340,11 +340,7 @@
         : null;
     }
 
-    const last3Rows = rows.slice(-3);
     const recentFiveRows = rows.slice(-5);
-    const last3Avg = last3Rows.length
-      ? average(last3Rows.map(function (record) { return record.total; }))
-      : null;
     const passLast5Count = recentFiveRows.filter(function (record) {
       return statusOf(record, thresholds).pass;
     }).length;
@@ -363,8 +359,6 @@
       passCount: passCount,
       failCount: count - passCount,
       passLast5Count: passLast5Count,
-      last3Count: last3Rows.length,
-      last3Avg: last3Avg,
       trendWindowSize: trendWindowSize,
       earlyAvg: earlyAvg,
       recentAvg: recentAvg,

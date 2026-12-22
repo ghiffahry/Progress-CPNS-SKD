@@ -50,6 +50,7 @@
   };
   const FALLBACK_COLORS = ['#5a3a2e', '#c25a75', '#8a6f4d', '#4f6b5d'];
   const TODO_KEY = 'skd-cpns-todos-v1';
+  const LOG_LIMIT = 5;
 
   const ENTRY_FIELD_IDS = {
     personId: 'entry-person',
@@ -79,7 +80,9 @@
     sortKey: 'date',
     sortDir: 'desc',
     search: '',
-    openRecordId: null
+    openRecordId: null,
+    logExpanded: false,
+    practiceExpanded: false
   };
 
   const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -420,8 +423,8 @@
           statusBadge(summary.latestStatus, true) +
         '</div>' +
         '<div class="person-main">' +
-          '<div><span class="big-label">Rata-rata ' + summary.last3Count + ' TO terakhir</span>' +
-            '<p class="big-value">' + num(summary.last3Avg, 1) + '<small>/ ' + MAX_TOTAL + '</small></p>' +
+          '<div><span class="big-label">Rata-rata ' + summary.count + ' TO</span>' +
+            '<p class="big-value">' + num(summary.avgTotal, 1) + '<small>/ ' + MAX_TOTAL + '</small></p>' +
             '<p class="big-sub">Terakhir ' + latest.total + (latest.date ? ' pada ' + fmtDateShort(latest.date) : ' (tanggal tidak dicatat)') + '</p>' +
           '</div>' +
           buildSparkline(summary.rows, color) +
@@ -857,10 +860,12 @@
       th.setAttribute('aria-sort', active ? (state.sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
     });
 
-    if (!rows.length) {
+    const matched = rows.length;
+    const visible = state.logExpanded ? rows : rows.slice(0, LOG_LIMIT);
+    if (!visible.length) {
       body.innerHTML = '<tr><td colspan="7"><div class="empty-state">Tidak ada record yang cocok dengan pencarian atau filter ini.</div></td></tr>';
     } else {
-      body.innerHTML = rows.map(function (record) {
+      body.innerHTML = visible.map(function (record) {
         const status = Core.statusOf(record, thresholds);
         const open = state.openRecordId === record.id;
         return '<tr class="log-row' + (open ? ' is-open' : '') + '" data-id="' + esc(record.id) + '">' +
@@ -878,9 +883,15 @@
       }).join('');
     }
 
-    const countText = 'Menampilkan ' + rows.length + ' dari ' + records.length + ' record' +
+    const countText = 'Menampilkan ' + visible.length + ' dari ' + records.length + ' record' +
       (query ? ' (pencarian aktif)' : '');
     $('#log-count').textContent = countText;
+    const more = $('#log-more');
+    if (more) {
+      more.hidden = matched <= LOG_LIMIT;
+      more.textContent = state.logExpanded ? 'Tampilkan lebih sedikit' : 'Tampilkan semua ' + matched + ' record';
+      more.setAttribute('aria-expanded', state.logExpanded ? 'true' : 'false');
+    }
   }
 
   function renderMeta() {
@@ -1162,7 +1173,8 @@
     if (!rows.length) {
       body.innerHTML = '<tr><td colspan="6"><div class="empty-state">Belum ada sesi latihan. Buka Catat sesi latihan di atas untuk menambah.</div></td></tr>';
     } else {
-      body.innerHTML = rows.map(function (session) {
+      const visible = state.practiceExpanded ? rows : rows.slice(0, LOG_LIMIT);
+      body.innerHTML = visible.map(function (session) {
         return '<tr class="log-row practice-row">' +
           '<td data-label="Tanggal">' + (session.date ? fmtDateLong(session.date) : 'Tanpa tanggal') + '</td>' +
           '<td data-label="Peserta"><span class="person-pill">' + personMarkFor(session.personId) +
@@ -1176,8 +1188,15 @@
     }
     const count = $('#practice-count');
     if (count) {
-      count.textContent = rows.length + ' sesi latihan tercatat' +
+      const shown = Math.min(rows.length, LOG_LIMIT);
+      count.textContent = (state.practiceExpanded ? rows.length : shown) + ' dari ' + rows.length + ' sesi latihan tercatat' +
         (localPracticeRaw.length ? ' (' + localPracticeRaw.length + ' input lokal)' : '') + '.';
+    }
+    const more = $('#practice-more');
+    if (more) {
+      more.hidden = rows.length <= LOG_LIMIT;
+      more.textContent = state.practiceExpanded ? 'Tampilkan lebih sedikit' : 'Tampilkan semua ' + rows.length + ' sesi';
+      more.setAttribute('aria-expanded', state.practiceExpanded ? 'true' : 'false');
     }
   }
 
@@ -1189,6 +1208,13 @@
   function bindPracticeForm() {
     const form = $('#practice-form');
     if (!form) return;
+    const more = $('#practice-more');
+    if (more) {
+      more.addEventListener('click', function () {
+        state.practiceExpanded = !state.practiceExpanded;
+        renderPractice();
+      });
+    }
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       const panel = $('#practice-panel');
@@ -1216,6 +1242,7 @@
       localPracticeRaw.push(rawCandidate);
       saveLocalPractice();
       allPractices = compilePractices();
+      state.practiceExpanded = true;
       renderPractice();
       renderPracticeControls();
       $('#practice-name').value = '';
@@ -1247,6 +1274,8 @@
     state.sortKey = 'date';
     state.sortDir = 'desc';
     state.openRecordId = null;
+    state.logExpanded = false;
+    state.practiceExpanded = false;
     $('#filter-person').value = 'all';
     $('#filter-provider').value = 'all';
     $('#filter-period').value = 'all';
@@ -1300,6 +1329,7 @@
       populateFilters();
       populateEntryProviders();
       resetViewToAll();
+      state.logExpanded = true;
       renderMeta();
       renderDataIssues();
       renderAll({ animate: true });
@@ -1432,6 +1462,14 @@
       state.search = event.target.value;
       renderLog(lastRecords);
     });
+
+    const more = $('#log-more');
+    if (more) {
+      more.addEventListener('click', function () {
+        state.logExpanded = !state.logExpanded;
+        renderLog(lastRecords);
+      });
+    }
   }
 
   function bindCharts() {

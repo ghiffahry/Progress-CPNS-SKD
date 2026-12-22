@@ -1816,6 +1816,29 @@ th[aria-sort="none"] .sort-mark::after {
   font-size: 11.5px;
 }
 
+.table-foot-main {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.table-more {
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+.table-more:hover {
+  color: var(--red-deep);
+}
+
 /* Search */
 .log-head {
   align-items: flex-end;

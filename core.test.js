@@ -222,7 +222,7 @@ test('validatePracticeSessions menerima sesi latihan valid dan menolak field kos
   assert.equal(normalizedPractice.subtest, 'tiu');
 });
 
-test('personSummary menyediakan rata-rata 3 TO terakhir dan lolos 5 terakhir', () => {
+test('personSummary menyediakan rata-rata semua TO dan lolos 5 terakhir', () => {
   const rows = [
     rec('x1', 'ghiffary', '2026-09-01', 60, 75, 160),
     rec('x2', 'ghiffary', '2026-09-02', 65, 80, 166),
@@ -231,7 +231,7 @@ test('personSummary menyediakan rata-rata 3 TO terakhir dan lolos 5 terakhir', (
     rec('x5', 'ghiffary', '2026-09-05', 80, 90, 180)
   ];
   const summary = Core.personSummary(normalized(rows), 'ghiffary', thresholds);
-  assert.equal(summary.last3Count, 3);
-  assert.equal(summary.last3Avg, (320 + 335 + 350) / 3);
+  assert.equal(summary.count, 5);
+  assert.equal(summary.avgTotal, (295 + 311 + 320 + 335 + 350) / 5);
   assert.equal(summary.passLast5Count, 4);
 });
