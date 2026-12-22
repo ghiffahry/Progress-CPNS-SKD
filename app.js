@@ -52,26 +52,6 @@
   const TODO_KEY = 'skd-cpns-todos-v1';
   const LOG_LIMIT = 5;
 
-  const ENTRY_FIELD_IDS = {
-    personId: 'entry-person',
-    date: 'entry-date',
-    provider: 'entry-provider',
-    packageName: 'entry-package',
-    twk: 'entry-twk',
-    tiu: 'entry-tiu',
-    tkp: 'entry-tkp',
-    durationMin: 'entry-duration'
-  };
-
-  const PRACTICE_FIELD_IDS = {
-    personId: 'practice-person',
-    date: 'practice-date',
-    name: 'practice-name',
-    substance: 'practice-substance',
-    subtest: 'practice-subtest',
-    score: 'practice-score'
-  };
-
   const state = {
     personId: 'all',
     provider: 'all',
@@ -150,18 +130,6 @@
     return parsed;
   }
 
-  function saveLocalRecords() {
-    try {
-      if (localRecordsRaw.length) {
-        window.localStorage.setItem(LOCAL_RECORDS_KEY, JSON.stringify(localRecordsRaw));
-      } else {
-        window.localStorage.removeItem(LOCAL_RECORDS_KEY);
-      }
-    } catch (error) {
-      return;
-    }
-  }
-
   function readLocalPractice() {
     let stored = null;
     try {
@@ -200,18 +168,6 @@
       return valid;
     }
     return parsed;
-  }
-
-  function saveLocalPractice() {
-    try {
-      if (localPracticeRaw.length) {
-        window.localStorage.setItem(LOCAL_PRACTICE_KEY, JSON.stringify(localPracticeRaw));
-      } else {
-        window.localStorage.removeItem(LOCAL_PRACTICE_KEY);
-      }
-    } catch (error) {
-      return;
-    }
   }
 
   function renderDataIssues() {
@@ -1091,79 +1047,6 @@
     sync();
   }
 
-  function populateEntryProviders() {
-    const list = $('#provider-options');
-    if (!list) return;
-    list.innerHTML = providerList().map(function (provider) {
-      return '<option value="' + esc(provider) + '"></option>';
-    }).join('');
-  }
-
-  function fillPersonSelect(select) {
-    if (!select) return;
-    const current = select.value;
-    select.innerHTML = people.map(function (person) {
-      return '<option value="' + esc(person.id) + '">' + esc(person.name) + '</option>';
-    }).join('');
-    if (current && people.some(function (person) { return person.id === current; })) {
-      select.value = current;
-    }
-  }
-
-  function populateEntryForm() {
-    fillPersonSelect($('#entry-person'));
-    populateEntryProviders();
-    updateEntryTotalPreview();
-  }
-
-  function populatePracticeForm() {
-    fillPersonSelect($('#practice-person'));
-  }
-
-  function updateEntryTotalPreview() {
-    const target = $('#entry-total-preview');
-    if (!target) return;
-    const twk = Core.parseNumber($('#entry-twk').value);
-    const tiu = Core.parseNumber($('#entry-tiu').value);
-    const tkp = Core.parseNumber($('#entry-tkp').value);
-    target.textContent = twk === null || tiu === null || tkp === null
-      ? '-'
-      : String(twk + tiu + tkp);
-  }
-
-  function setEntryMessage(kind, text) {
-    const box = $('#entry-message');
-    if (!box) return;
-    if (!text) {
-      box.hidden = true;
-      box.textContent = '';
-      box.className = 'entry-message';
-      return;
-    }
-    box.hidden = false;
-    box.className = 'entry-message ' + (kind === 'error' ? 'is-error' : 'is-success');
-    box.textContent = text;
-  }
-
-  function renderEntryControls() {
-    const clear = $('#entry-clear-local');
-    if (clear) clear.hidden = localRecordsRaw.length === 0;
-  }
-
-  function setPracticeMessage(kind, text) {
-    const box = $('#practice-message');
-    if (!box) return;
-    if (!text) {
-      box.hidden = true;
-      box.textContent = '';
-      box.className = 'entry-message';
-      return;
-    }
-    box.hidden = false;
-    box.className = 'entry-message ' + (kind === 'error' ? 'is-error' : 'is-success');
-    box.textContent = text;
-  }
-
   function renderPractice() {
     const body = $('#practice-body');
     if (!body) return;
@@ -1171,7 +1054,7 @@
       return b.seq - a.seq || b.id.localeCompare(a.id);
     });
     if (!rows.length) {
-      body.innerHTML = '<tr><td colspan="6"><div class="empty-state">Belum ada sesi latihan. Buka Catat sesi latihan di atas untuk menambah.</div></td></tr>';
+      body.innerHTML = '<tr><td colspan="6"><div class="empty-state">Belum ada sesi latihan.</div></td></tr>';
     } else {
       const visible = state.practiceExpanded ? rows : rows.slice(0, LOG_LIMIT);
       body.innerHTML = visible.map(function (session) {
@@ -1200,70 +1083,13 @@
     }
   }
 
-  function renderPracticeControls() {
-    const clear = $('#practice-clear-local');
-    if (clear) clear.hidden = localPracticeRaw.length === 0;
-  }
-
-  function bindPracticeForm() {
-    const form = $('#practice-form');
-    if (!form) return;
+  function bindPracticeTable() {
     const more = $('#practice-more');
-    if (more) {
-      more.addEventListener('click', function () {
-        state.practiceExpanded = !state.practiceExpanded;
-        renderPractice();
-      });
-    }
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-      const panel = $('#practice-panel');
-      if (panel) panel.open = true;
-      const rawCandidate = {
-        id: 'latihan-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
-        personId: $('#practice-person').value,
-        date: $('#practice-date').value,
-        name: $('#practice-name').value.trim(),
-        substance: $('#practice-substance').value.trim(),
-        subtest: $('#practice-subtest').value,
-        score: $('#practice-score').value.trim()
-      };
-      const merged = basePracticeRaw.concat(localPracticeRaw, [rawCandidate]);
-      const candidateIndex = merged.length - 1;
-      const check = Core.validatePracticeSessions(merged, people);
-      const errors = check.errors.filter(function (error) { return error.index === candidateIndex; });
-      if (errors.length) {
-        setPracticeMessage('error', errors.map(function (error) { return '- ' + error.message; }).join('\n'));
-        const firstField = PRACTICE_FIELD_IDS[errors[0].field];
-        const firstInput = firstField ? $('#' + firstField) : null;
-        if (firstInput) firstInput.focus();
-        return;
-      }
-      localPracticeRaw.push(rawCandidate);
-      saveLocalPractice();
-      allPractices = compilePractices();
-      state.practiceExpanded = true;
+    if (!more) return;
+    more.addEventListener('click', function () {
+      state.practiceExpanded = !state.practiceExpanded;
       renderPractice();
-      renderPracticeControls();
-      $('#practice-name').value = '';
-      $('#practice-substance').value = '';
-      $('#practice-score').value = '';
-      setPracticeMessage('success', 'Sesi latihan ' + nameFor(rawCandidate.personId) + ' tersimpan.');
     });
-
-    const clear = $('#practice-clear-local');
-    if (clear) {
-      clear.addEventListener('click', function () {
-        if (!localPracticeRaw.length) return;
-        if (!window.confirm('Hapus semua data latihan soal yang ditambahkan di browser ini?')) return;
-        localPracticeRaw = [];
-        saveLocalPractice();
-        allPractices = compilePractices();
-        renderPractice();
-        renderPracticeControls();
-        setPracticeMessage('success', 'Data latihan lokal sudah dihapus.');
-      });
-    }
   }
 
   function resetViewToAll() {
@@ -1280,89 +1106,6 @@
     $('#filter-provider').value = 'all';
     $('#filter-period').value = 'all';
     $('#log-search').value = '';
-  }
-
-  function bindEntryForm() {
-    const form = $('#entry-form');
-    if (!form) return;
-    form.addEventListener('input', function () {
-      updateEntryTotalPreview();
-    });
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-      const panel = $('#entry-panel');
-      if (panel) panel.open = true;
-
-      const rawCandidate = {
-        id: 'local-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
-        personId: $('#entry-person').value,
-        date: $('#entry-date').value,
-        provider: $('#entry-provider').value.trim(),
-        packageName: $('#entry-package').value.trim(),
-        twk: $('#entry-twk').value.trim(),
-        tiu: $('#entry-tiu').value.trim(),
-        tkp: $('#entry-tkp').value.trim(),
-        durationMin: $('#entry-duration').value.trim(),
-        note: $('#entry-note').value.trim()
-      };
-      const merged = baseRecordsRaw.concat(localRecordsRaw, [rawCandidate]);
-      const candidateIndex = merged.length - 1;
-      const check = Core.validateRecords(merged, people);
-      const errors = check.errors.filter(function (error) { return error.index === candidateIndex; });
-      if (errors.length) {
-        setEntryMessage('error', errors.map(function (error) { return '- ' + error.message; }).join('\n'));
-        const firstField = ENTRY_FIELD_IDS[errors[0].field];
-        const firstInput = firstField ? $('#' + firstField) : null;
-        if (firstInput) firstInput.focus();
-        return;
-      }
-
-      const candidate = Object.assign({}, rawCandidate, {
-        twk: Core.parseNumber(rawCandidate.twk),
-        tiu: Core.parseNumber(rawCandidate.tiu),
-        tkp: Core.parseNumber(rawCandidate.tkp),
-        durationMin: Core.parseNumber(rawCandidate.durationMin)
-      });
-      localRecordsRaw.push(candidate);
-      saveLocalRecords();
-      allRecords = compileRecords();
-      populateFilters();
-      populateEntryProviders();
-      resetViewToAll();
-      state.logExpanded = true;
-      renderMeta();
-      renderDataIssues();
-      renderAll({ animate: true });
-      renderEntryControls();
-      $('#entry-package').value = '';
-      $('#entry-note').value = '';
-      ['entry-twk', 'entry-tiu', 'entry-tkp', 'entry-duration'].forEach(function (id) {
-        $('#' + id).value = '';
-      });
-      updateEntryTotalPreview();
-      setEntryMessage('success', 'TO ' + nameFor(candidate.personId) +
-        (candidate.date ? ' (' + fmtDateLong(candidate.date) + ')' : '') +
-        ' tersimpan. Filter direset agar record baru terlihat.');
-    });
-
-    const clear = $('#entry-clear-local');
-    if (clear) {
-      clear.addEventListener('click', function () {
-        if (!localRecordsRaw.length) return;
-        if (!window.confirm('Hapus semua data TO yang ditambahkan di browser ini?')) return;
-        localRecordsRaw = [];
-        saveLocalRecords();
-        allRecords = compileRecords();
-        populateFilters();
-        populateEntryProviders();
-        resetViewToAll();
-        renderMeta();
-        renderDataIssues();
-        renderAll({ animate: true });
-        renderEntryControls();
-        setEntryMessage('success', 'Data TO lokal sudah dihapus. Data dari data.js kembali menjadi sumber.');
-      });
-    }
   }
 
   function bindFilters() {
@@ -1529,19 +1272,14 @@
     populateFilters();
     renderMeta();
     renderDataIssues();
-    populateEntryForm();
-    populatePracticeForm();
-    renderEntryControls();
-    renderPracticeControls();
     renderPractice();
     bindFilters();
     bindMetricSwitch();
     bindLog();
+    bindPracticeTable();
     bindCharts();
     bindTodo();
     bindSidebarTodoToggle();
-    bindEntryForm();
-    bindPracticeForm();
     initNavSpy();
     renderAll({ animate: true });
     initResize();

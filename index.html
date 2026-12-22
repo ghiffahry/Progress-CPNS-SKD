@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#3b2a24">
   <title>Progress SKD CPNS - Ghiffary &amp; Nadyya</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20261222-1">
+  <link rel="stylesheet" href="styles.css?v=20261222-2">
 </head>
 <body>
   <a class="skip-link" href="#main">Lewati ke konten utama</a>
@@ -121,110 +121,6 @@
             <ul class="signal-list" id="signal-list"></ul>
           </aside>
         </section>
-
-        <details class="panel entry-panel" id="entry-panel" aria-labelledby="entry-title">
-          <summary class="entry-summary">
-            <span class="entry-summary-text">
-              <span class="entry-kicker">Input data</span>
-              <span class="entry-title" id="entry-title">Catat TO baru</span>
-            </span>
-            <span class="entry-hint">Tersimpan di browser ini</span>
-          </summary>
-          <form class="entry-form" id="entry-form" autocomplete="off" novalidate>
-            <div class="entry-grid">
-              <label class="field">
-                <span>Peserta</span>
-                <select id="entry-person" name="personId" required></select>
-              </label>
-              <label class="field">
-                <span>Tanggal (opsional)</span>
-                <input id="entry-date" name="date" type="date">
-              </label>
-              <label class="field">
-                <span>Penyelenggara TO</span>
-                <input id="entry-provider" name="provider" list="provider-options" placeholder="Al Faiz" required>
-              </label>
-              <label class="field">
-                <span>Nama paket</span>
-                <input id="entry-package" name="packageName" placeholder="TO Nasional #5" required>
-              </label>
-              <label class="field">
-                <span>TWK</span>
-                <input id="entry-twk" name="twk" type="number" min="0" max="150" step="5" inputmode="numeric" placeholder="100" required>
-              </label>
-              <label class="field">
-                <span>TIU</span>
-                <input id="entry-tiu" name="tiu" type="number" min="0" max="175" step="5" inputmode="numeric" placeholder="100" required>
-              </label>
-              <label class="field">
-                <span>TKP</span>
-                <input id="entry-tkp" name="tkp" type="number" min="0" max="225" step="1" inputmode="numeric" placeholder="200" required>
-              </label>
-              <label class="field">
-                <span>Durasi (menit, opsional)</span>
-                <input id="entry-duration" name="durationMin" type="number" min="1" step="1" inputmode="numeric" placeholder="90">
-              </label>
-              <label class="field field-note">
-                <span>Catatan (opsional)</span>
-                <input id="entry-note" name="note" maxlength="180" placeholder="Materi yang perlu diulang...">
-              </label>
-            </div>
-            <datalist id="provider-options"></datalist>
-            <div class="entry-foot">
-              <p class="entry-total">Total TWK + TIU + TKP: <strong id="entry-total-preview">-</strong></p>
-              <button type="submit" class="btn-primary" id="entry-submit">Simpan TO</button>
-            </div>
-            <div class="entry-message" id="entry-message" role="status" aria-live="polite" hidden></div>
-            <button type="button" class="entry-clear" id="entry-clear-local" hidden>Hapus semua data input lokal</button>
-          </form>
-        </details>
-
-        <details class="panel entry-panel" id="practice-panel" aria-labelledby="practice-title">
-          <summary class="entry-summary">
-            <span class="entry-summary-text">
-              <span class="entry-kicker">Latihan soal (bukan TO)</span>
-              <span class="entry-title" id="practice-title">Catat sesi latihan</span>
-            </span>
-            <span class="entry-hint">Tersimpan di browser ini</span>
-          </summary>
-          <form class="entry-form" id="practice-form" autocomplete="off" novalidate>
-            <div class="entry-grid">
-              <label class="field">
-                <span>Peserta</span>
-                <select id="practice-person" name="personId" required></select>
-              </label>
-              <label class="field">
-                <span>Tanggal (opsional)</span>
-                <input id="practice-date" name="date" type="date">
-              </label>
-              <label class="field">
-                <span>Nama pengerjaan</span>
-                <input id="practice-name" name="name" placeholder="Drill TIU deret angka" required>
-              </label>
-              <label class="field">
-                <span>Substansi pengerjaan</span>
-                <input id="practice-substance" name="substance" placeholder="Deret angka" required>
-              </label>
-              <label class="field">
-                <span>Substansi tes</span>
-                <select id="practice-subtest" name="subtest" required>
-                  <option value="twk">TWK</option>
-                  <option value="tiu">TIU</option>
-                  <option value="tkp">TKP</option>
-                </select>
-              </label>
-              <label class="field">
-                <span>Skor</span>
-                <input id="practice-score" name="score" placeholder="8/10" required>
-              </label>
-            </div>
-            <div class="entry-foot">
-              <button type="submit" class="btn-primary" id="practice-submit">Simpan latihan</button>
-            </div>
-            <div class="entry-message" id="practice-message" role="status" aria-live="polite" hidden></div>
-            <button type="button" class="entry-clear" id="practice-clear-local" hidden>Hapus semua data latihan lokal</button>
-          </form>
-        </details>
 
         <section class="section-grid trend-grid" id="tren" aria-label="Tren skor dan subtes">
           <article class="panel trend-panel">
@@ -343,14 +239,14 @@
       </dialog>
 
       <footer class="page-footer">
-        <p>Data TO berasal dari data.js dan input form; input baru tersimpan di localStorage browser ini.</p>
+        <p>Data utama berasal dari data.js di repositori; data lokal lama di browser tetap dibaca.</p>
         <p id="footer-target">Target pribadi: TWK 100, TIU 100, TKP 200, total 420. Bukan ambang resmi; verifikasi ketentuan resmi periode tes sebelum dipakai sebagai acuan final.</p>
       </footer>
     </div>
   </div>
 
-  <script src="core.js?v=20261222-1" defer></script>
-  <script src="data.js?v=20261222-1" defer></script>
-  <script src="app.js?v=20261222-1" defer></script>
+  <script src="core.js?v=20261222-2" defer></script>
+  <script src="data.js?v=20261222-2" defer></script>
+  <script src="app.js?v=20261222-2" defer></script>
 </body>
 </html>
