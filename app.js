@@ -309,33 +309,51 @@
       '" aria-label="' + esc(full) + '">' + esc(label) + '</span>';
   }
 
-  function buildSparkline(rows, color) {
-    const width = 132;
-    const height = 44;
-    const padX = 5;
-    const padY = 6;
+  function buildSparkline(rows, color, personId) {
+    const width = 280;
+    const height = 64;
+    const padX = 8;
+    const padY = 8;
     const totals = rows.map(function (row) { return row.total; });
-    const min = Math.min.apply(null, totals);
-    const max = Math.max.apply(null, totals);
-    const span = max - min || 1;
+    const rawMin = Math.min.apply(null, totals);
+    const rawMax = Math.max.apply(null, totals);
+    const pad = Math.max(6, (rawMax - rawMin) * 0.12);
+    const min = rawMin - pad;
+    const span = (rawMax + pad) - min || 1;
     const points = rows.map(function (row, index) {
       const x = rows.length === 1
         ? width / 2
         : padX + (index * (width - padX * 2)) / (rows.length - 1);
-      const ratio = (row.total - min) / span;
-      const y = rows.length === 1 ? height / 2 : padY + (1 - ratio) * (height - padY * 2);
-      return [x, y];
+      const y = rows.length === 1
+        ? height / 2
+        : padY + (1 - (row.total - min) / span) * (height - padY * 2);
+      return { x: x, y: y };
     });
-    const line = points.map(function (point, index) {
-      return (index ? 'L' : 'M') + point[0].toFixed(1) + ' ' + point[1].toFixed(1);
-    }).join(' ');
-    const area = line + ' L' + width + ' ' + height + ' L0 ' + height + ' Z';
     const last = points[points.length - 1];
-    return '<svg class="sparkline" viewBox="0 0 ' + width + ' ' + height + '" aria-hidden="true" style="color:' + color + '">' +
-      '<path class="spark-area" d="' + area + '"></path>' +
-      '<path class="spark-line" d="' + line + '"></path>' +
-      '<circle class="spark-dot" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.6"></circle>' +
-      '</svg>';
+    const gradId = 'spark-area-' + esc(personId);
+    let shape = '';
+    if (points.length > 1) {
+      const line = smoothPath(points);
+      const area = line +
+        ' L' + last.x.toFixed(2) + ' ' + height +
+        ' L' + points[0].x.toFixed(2) + ' ' + height + ' Z';
+      shape += '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="' + color + '" stop-opacity="0.26"></stop>' +
+        '<stop offset="100%" stop-color="' + color + '" stop-opacity="0"></stop>' +
+        '</linearGradient></defs>' +
+        '<path class="spark-area" d="' + area + '" fill="url(#' + gradId + ')"></path>' +
+        '<path class="spark-line" d="' + line + '"></path>';
+    }
+    points.forEach(function (point, index) {
+      if (index === points.length - 1) return;
+      shape += '<circle class="spark-dot" cx="' + point.x.toFixed(2) + '" cy="' + point.y.toFixed(2) + '" r="2.2"></circle>';
+    });
+    shape += '<circle class="spark-halo" cx="' + last.x.toFixed(2) + '" cy="' + last.y.toFixed(2) + '" r="7"></circle>' +
+      '<circle class="spark-dot is-last" cx="' + last.x.toFixed(2) + '" cy="' + last.y.toFixed(2) + '" r="3.2"></circle>';
+    return '<div class="person-trend">' +
+      '<span class="stat-label">Tren total per TO</span>' +
+      '<svg class="sparkline" viewBox="0 0 ' + width + ' ' + height + '" aria-hidden="true">' +
+      shape + '</svg></div>';
   }
 
   function renderPersonCards(records) {
@@ -378,13 +396,10 @@
           '</div>' +
           statusBadge(summary.latestStatus, true) +
         '</div>' +
-        '<div class="person-main">' +
-          '<div><span class="big-label">Rata-rata ' + summary.count + ' TO</span>' +
-            '<p class="big-value">' + num(summary.avgTotal, 1) + '<small>/ ' + MAX_TOTAL + '</small></p>' +
-            '<p class="big-sub">Terakhir ' + latest.total + (latest.date ? ' pada ' + fmtDateShort(latest.date) : ' (tanggal tidak dicatat)') + '</p>' +
-          '</div>' +
-          buildSparkline(summary.rows, color) +
-        '</div>' +
+        '<span class="big-label">Rata-rata ' + summary.count + ' TO</span>' +
+        '<p class="big-value">' + num(summary.avgTotal, 1) + '<small>/ ' + MAX_TOTAL + '</small></p>' +
+        '<p class="big-sub">Terakhir ' + latest.total + (latest.date ? ' pada ' + fmtDateShort(latest.date) : ' (tanggal tidak dicatat)') + '</p>' +
+        buildSparkline(summary.rows, color, person.id) +
         '<div class="person-stats">' +
           '<div><span class="stat-label">Terbaik</span><span class="stat-value">' + summary.best + '</span></div>' +
           '<div><span class="stat-label">Gap terakhir ke ' + thresholds.total + '</span><span class="stat-value' + gapClass + '">' + signed(latestGap) + '</span></div>' +
