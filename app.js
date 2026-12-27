@@ -484,6 +484,46 @@
       '" fill="' + color + '" ' + extra + '></circle>';
   }
 
+  function smoothPath(points) {
+    if (!points.length) return '';
+    if (points.length === 1) {
+      return 'M' + points[0].x.toFixed(2) + ' ' + points[0].y.toFixed(2);
+    }
+    const dx = [];
+    const slopes = [];
+    for (let i = 0; i < points.length - 1; i += 1) {
+      const stepX = points[i + 1].x - points[i].x;
+      dx.push(stepX);
+      slopes.push(stepX ? (points[i + 1].y - points[i].y) / stepX : 0);
+    }
+    const tangents = new Array(points.length);
+    tangents[0] = slopes[0];
+    tangents[points.length - 1] = slopes[slopes.length - 1];
+    for (let i = 1; i < points.length - 1; i += 1) {
+      const prev = slopes[i - 1];
+      const next = slopes[i];
+      if (prev === 0 || next === 0 || prev * next < 0) {
+        tangents[i] = 0;
+      } else {
+        const w1 = 2 * dx[i] + dx[i - 1];
+        const w2 = dx[i] + 2 * dx[i - 1];
+        tangents[i] = (w1 + w2) / (w1 / prev + w2 / next);
+      }
+    }
+    let d = 'M' + points[0].x.toFixed(2) + ' ' + points[0].y.toFixed(2);
+    for (let i = 0; i < points.length - 1; i += 1) {
+      const h = dx[i];
+      const cp1x = points[i].x + h / 3;
+      const cp1y = points[i].y + tangents[i] * h / 3;
+      const cp2x = points[i + 1].x - h / 3;
+      const cp2y = points[i + 1].y - tangents[i + 1] * h / 3;
+      d += ' C' + cp1x.toFixed(2) + ' ' + cp1y.toFixed(2) + ' ' +
+        cp2x.toFixed(2) + ' ' + cp2y.toFixed(2) + ' ' +
+        points[i + 1].x.toFixed(2) + ' ' + points[i + 1].y.toFixed(2);
+    }
+    return d;
+  }
+
   function svgPoint(svg, event) {
     const rect = svg.getBoundingClientRect();
     const view = svg.viewBox.baseVal;
@@ -538,7 +578,8 @@
     const target = thresholds[metricInfo.thresholdKey];
     const width = Math.max(320, Math.round(wrap.clientWidth || 640));
     const height = Math.max(240, Math.round(wrap.clientHeight || 326));
-    const margin = { top: 24, right: 64, bottom: 38, left: 48 };
+    const compact = width < 420;
+    const margin = { top: 24, right: compact ? 64 : 86, bottom: 38, left: 48 };
     const plotW = Math.max(40, width - margin.left - margin.right);
     const plotH = Math.max(40, height - margin.top - margin.bottom);
     const left = margin.left;
@@ -561,6 +602,13 @@
     };
 
     const parts = [];
+    const defs = series.map(function (item) {
+      return '<linearGradient id="trend-area-' + esc(item.person.id) + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="' + item.color + '" stop-opacity="0.24"></stop>' +
+        '<stop offset="100%" stop-color="' + item.color + '" stop-opacity="0"></stop>' +
+        '</linearGradient>';
+    }).join('');
+    parts.push('<defs>' + defs + '</defs>');
     scale.ticks.forEach(function (tick) {
       const y = yForValue(tick);
       parts.push('<line class="grid-line" x1="' + left + '" x2="' + right + '" y1="' + y.toFixed(2) + '" y2="' + y.toFixed(2) + '"></line>');
@@ -587,17 +635,27 @@
       const coords = item.rows.map(function (record, slot) {
         return { record: record, slot: slot, x: xForSlot(slot), y: yForValue(record[metric]) };
       });
-      const d = coords.map(function (point, index) {
-        return (index ? 'L' : 'M') + point.x.toFixed(2) + ' ' + point.y.toFixed(2);
-      }).join(' ');
-      parts.push('<path class="series-line' + (animate ? ' is-drawing' : '') + '" d="' + d +
+      const linePath = smoothPath(coords);
+      if (coords.length > 1) {
+        const areaPath = linePath +
+          ' L' + coords[coords.length - 1].x.toFixed(2) + ' ' + bottom.toFixed(2) +
+          ' L' + coords[0].x.toFixed(2) + ' ' + bottom.toFixed(2) + ' Z';
+        parts.push('<path class="series-area" d="' + areaPath +
+          '" fill="url(#trend-area-' + esc(item.person.id) + ')" aria-hidden="true"></path>');
+      }
+      parts.push('<path class="series-line' + (animate ? ' is-drawing' : '') + '" d="' + linePath +
         '" pathLength="1" stroke="' + item.color + '" aria-hidden="true"></path>');
-      coords.forEach(function (point) {
-        parts.push(pointMarkup(point.x, point.y, item.person.id, 'data-record-id="' + esc(point.record.id) + '"', 4.8));
+      coords.forEach(function (point, index) {
+        const isLast = index === coords.length - 1;
+        if (isLast) {
+          parts.push('<circle class="point-halo" cx="' + point.x.toFixed(2) + '" cy="' + point.y.toFixed(2) +
+            '" r="9" fill="' + item.color + '" aria-hidden="true"></circle>');
+        }
+        parts.push(pointMarkup(point.x, point.y, item.person.id, 'data-record-id="' + esc(point.record.id) + '"', isLast ? 5.2 : 4.8));
         pointData.push({ record: point.record, slot: point.slot, x: point.x, y: point.y, personId: item.person.id });
       });
       const last = coords[coords.length - 1];
-      lastPoints.push({ x: last.x, y: last.y, name: item.person.name, color: item.color });
+      lastPoints.push({ x: last.x, y: last.y, name: item.person.name, value: last.record[metric], color: item.color });
     });
 
     const labels = lastPoints.map(function (point) { return Object.assign({}, point); }).sort(function (a, b) { return a.y - b.y; });
@@ -609,8 +667,9 @@
       }
     }
     labels.forEach(function (point) {
+      const labelText = point.name + (compact ? '' : ' ' + num(point.value, 0));
       parts.push('<text class="point-label" x="' + (point.x + 8).toFixed(2) + '" y="' + (point.y + 4).toFixed(2) +
-        '" fill="' + point.color + '" text-anchor="start">' + esc(point.name) + '</text>');
+        '" fill="' + point.color + '" text-anchor="start">' + esc(labelText) + '</text>');
     });
 
     parts.push('<line class="crosshair" x1="0" x2="0" y1="' + top + '" y2="' + bottom + '" visibility="hidden" aria-hidden="true"></line>');
